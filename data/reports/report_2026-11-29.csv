@@ -1,0 +1,8 @@
+numero_treno,categoria,origine,orario_arrivo_previsto,esito,ritardo_minuti,ritardo_testo,ultimo_rilevamento,provvedimento
+26168,REG,TORINO STURA,07:41,arrivato,4,ritardo 4 min.,2026-11-29 07:50:40,
+26170,REG,TORINO STURA,09:41,arrivato,1,ritardo 1 min.,2026-11-29 09:50:42,
+26172,REG,TORINO STURA,11:41,arrivato,0,in orario,2026-11-29 11:50:41,
+26174,REG,TORINO STURA,13:41,arrivato,1,ritardo 1 min.,2026-11-29 13:50:43,
+26176,REG,TORINO STURA,15:41,arrivato,1,ritardo 1 min.,2026-11-29 15:50:43,
+26178,REG,TORINO STURA,17:41,arrivato,-1,in orario,2026-11-29 17:50:42,
+26180,REG,TORINO STURA,19:41,arrivato,1,ritardo 1 min.,2026-11-29 19:54:24,
