@@ -30,6 +30,12 @@ ROME = ZoneInfo("Europe/Rome")
 # si calcola la media dei ritardi di ciascun treno.
 FINESTRA_MEDIE = ("16:41", "21:11")
 
+# Nelle MEDIE un treno soppresso o limitato conta come questo ritardo: chi
+# trova il treno soppresso deve aspettare il successivo, che passa 30 minuti
+# dopo. Mediana, "9 su 10" e distribuzione continuano a contare solo i treni
+# arrivati.
+PENALITA_SOPPRESSO_MIN = 30
+
 DETAIL_FIELDS = [
     "numero_treno", "categoria", "origine", "orario_arrivo_previsto",
     "esito", "ritardo_minuti", "ritardo_testo",
@@ -105,6 +111,8 @@ SUMMARY_HEADER = [
     "n_soppressi_o_limitati", "n_puntuali_sotto3", "n_ritardo_3_5",
     "n_ritardo_oltre5", "ritardo_medio_min", "ritardo_mediano_min",
     "ritardo_massimo_min", "distribuzione_ritardi",
+    "ritardo_medio_senza_soppressi_min", "somma_ritardi_arrivati_min",
+    "n_ritardi_arrivati", "penalita_soppresso_min",
 ]
 
 
@@ -126,13 +134,35 @@ def distribuzione_testo(ritardi):
     return ";".join(f"{m}:{conteggi[m]}" for m in sorted(conteggi))
 
 
+def medie_con_senza_soppressi(somma_arrivati, n_arrivati, n_soppressi):
+    """Ritorna (media con i soppressi a PENALITA_SOPPRESSO_MIN, media dei soli
+    arrivati, peso dei soppressi in %). Il peso dice di quanto scenderebbe la
+    media, in percentuale, se i soppressi non ci fossero: è 0 senza soppressi
+    e 100 se tutti i treni con esito noto sono soppressi."""
+    n_calcolo = n_arrivati + n_soppressi
+    con = (somma_arrivati + PENALITA_SOPPRESSO_MIN * n_soppressi) / n_calcolo if n_calcolo else None
+    senza = somma_arrivati / n_arrivati if n_arrivati else None
+    if con is None:
+        peso = None
+    elif n_soppressi == 0:
+        peso = 0.0
+    elif senza is None:
+        peso = 100.0
+    else:
+        peso = max(0.0, 100 * (con - senza) / con) if con > 0 else 0.0
+    return con, senza, peso
+
+
 def stats_for_day_detail(detail):
     arrivati = [d for d in detail if d["esito"] == "arrivato"]
     non_arrivati = [d for d in detail if d["esito"] == "non_arrivato"]
     soppressi = [d for d in detail if d["esito"] in ("soppresso", "limitato/parzialmente soppresso")]
 
     ritardi = [int(d["ritardo_minuti"]) for d in arrivati if d["ritardo_minuti"] not in ("", None)]
-    ritardo_medio = round(float(statistics.mean(ritardi)), 1) if ritardi else ""
+    somma_arrivati = sum(ritardi)
+    con, senza, _ = medie_con_senza_soppressi(somma_arrivati, len(ritardi), len(soppressi))
+    ritardo_medio = round(con, 1) if con is not None else ""
+    ritardo_medio_senza = round(senza, 1) if senza is not None else ""
     ritardo_mediano = round(float(statistics.median(ritardi)), 1) if ritardi else ""
     ritardo_massimo = max(ritardi) if ritardi else ""
 
@@ -152,6 +182,10 @@ def stats_for_day_detail(detail):
         "ritardo_mediano_min": ritardo_mediano,
         "ritardo_massimo_min": ritardo_massimo,
         "distribuzione_ritardi": distribuzione_testo(ritardi),
+        "ritardo_medio_senza_soppressi_min": ritardo_medio_senza,
+        "somma_ritardi_arrivati_min": somma_arrivati,
+        "n_ritardi_arrivati": len(ritardi),
+        "penalita_soppresso_min": PENALITA_SOPPRESSO_MIN,
     }
 
 
@@ -188,9 +222,10 @@ def rebuild_summary():
 
 MEDIE_HEADER = [
     "tipo_giorno", "orario_previsto", "numero_treno", "origine", "n_giorni",
-    "n_arrivati", "ritardo_medio_min", "ritardo_mediano_min", "ritardo_massimo_min",
-    "ritardo_p90_min", "pct_entro_3min", "pct_oltre_5min",
-    "n_soppressi_o_limitati", "n_non_confermati", "in_fascia",
+    "n_arrivati", "n_soppressi_o_limitati", "n_non_confermati",
+    "ritardo_medio_min", "ritardo_medio_senza_soppressi_min", "peso_soppressi_pct",
+    "ritardo_mediano_min", "ritardo_massimo_min", "ritardo_p90_min",
+    "pct_entro_3min", "pct_oltre_5min", "in_fascia",
 ]
 TIPI_GIORNO = ["feriali", "sabato", "domenica", "tutti"]
 
@@ -204,14 +239,14 @@ def tipo_giorno(giorno_iso):
 
 def rebuild_medie_per_treno():
     """Ricostruisce data/medie_treni.csv: per ogni orario di arrivo previsto
-    (tutti, non solo la fascia serale) la media, la mediana, il '9 volte su 10'
-    dei ritardi su tutti i giorni registrati, divisa per tipo di giorno
+    (tutti, non solo la fascia serale) la media (con i soppressi a 30 minuti,
+    e anche senza), il peso dei soppressi sulla media, la mediana e il
+    '9 volte su 10' su tutti i giorni registrati, divisa per tipo di giorno
     (feriali / sabato / domenica) e complessiva ('tutti'). La colonna
     in_fascia vale 1 per gli orari dentro FINESTRA_MEDIE. Legge i report
     giornalieri già presenti, quindi include anche i giorni non più presenti
-    in raw_log.csv. Nelle statistiche entrano solo i treni 'arrivati';
-    soppressi e non confermati sono contati a parte, e n_giorni mostra su
-    quanti giorni si basa il dato."""
+    in raw_log.csv. Mediana, '9 volte su 10' e percentuali contano solo i treni
+    'arrivati'; i non confermati restano fuori da tutto e sono contati a parte."""
     if not os.path.isdir(REPORTS_DIR):
         return
     gruppi = {}
@@ -255,17 +290,19 @@ def rebuild_medie_per_treno():
             g = gruppi[(tipo, orario)]
             rit = g["ritardi"]
             noti = len(rit) + g["soppressi"]
+            con, senza, peso = medie_con_senza_soppressi(sum(rit), len(rit), g["soppressi"])
             w.writerow([
                 tipo, orario,
                 g["numeri"].most_common(1)[0][0], g["origini"].most_common(1)[0][0],
-                len(g["giorni"]), len(rit),
-                round(float(statistics.mean(rit)), 1) if rit else "",
+                len(g["giorni"]), len(rit), g["soppressi"], g["non_confermati"],
+                round(con, 1) if con is not None else "",
+                round(senza, 1) if senza is not None else "",
+                round(peso, 1) if peso is not None else "",
                 round(float(statistics.median(rit)), 1) if rit else "",
                 max(rit) if rit else "",
                 percentile_90(rit),
                 round(100 * sum(1 for x in rit if x < 3) / noti, 1) if noti else "",
                 round(100 * sum(1 for x in rit if x > 5) / noti, 1) if noti else "",
-                g["soppressi"], g["non_confermati"],
                 1 if FINESTRA_MEDIE[0] <= orario <= FINESTRA_MEDIE[1] else 0,
             ])
 
