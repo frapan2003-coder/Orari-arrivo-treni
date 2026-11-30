@@ -179,25 +179,45 @@ section { margin-top: 44px; }
 .elenco .esito { text-align: right; font: 600 23px/1 var(--titoli); color: var(--c-t); }
 .elenco .esito small { display: block; margin-top: 3px; font: 400 12px/1.2 var(--testo); color: var(--secondario); }
 
+/* sezioni a tendina: chiuse all'apertura, si aprono toccando il titolo */
+.tende { margin-top: 44px; border-top: 1px solid var(--linea); }
+.tenda { border-bottom: 1px solid var(--linea); }
+.tenda > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 62px; padding: 12px 0; cursor: pointer; list-style: none;
+}
+.tenda > summary::-webkit-details-marker { display: none; }
+.tenda .chevron {
+  width: 26px; height: 26px; flex: none; stroke: currentColor; fill: none;
+  stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .22s ease;
+}
+.tenda[open] .chevron { transform: rotate(180deg); }
+.contenuto-tenda { padding: 2px 0 30px; }
+.classifica .valore.neutro { color: var(--inchiostro); }
+
 /* per treno: barre di media, mediana e 9 volte su 10 */
 .fasce { margin-top: 14px; }
 .guida-barre { margin-top: 12px; }
 .righe-media { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
 .righe-media li, .testa-media {
-  display: grid; grid-template-columns: 50px 1fr 50px 44px 30px; column-gap: 10px; align-items: center;
+  display: grid; grid-template-columns: 44px 1fr 40px 46px 38px 40px; column-gap: 6px; align-items: center;
 }
 .righe-media li { padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.testa-media span { white-space: nowrap; }
 .testa-media { margin-top: 14px; padding-bottom: 8px; font-size: 12px; color: var(--secondario); line-height: 1.2; }
 .testa-media span:nth-child(n+3), .righe-media .num-col { text-align: right; }
-.righe-media .ora { font: 600 22px/1 var(--titoli); }
-.righe-media .num-col { font-size: 15px; }
-.righe-media .num-col.forte { font: 600 20px/1 var(--titoli); color: var(--c-t); }
+.righe-media .ora { font: 600 21px/1 var(--titoli); }
+.righe-media .num-col { font-size: 14px; }
+.righe-media .num-col.forte { font: 600 19px/1 var(--titoli); color: var(--c-t); }
 .righe-media li.pochi .pista, .righe-media li.pochi .num-col.forte { opacity: .5; }
+.segno-righe { display: inline-block; width: 22px; height: 10px; vertical-align: -1px; background: repeating-linear-gradient(135deg, var(--rotaia) 0 2px, transparent 2px 5px); outline: 1px solid var(--rotaia); outline-offset: -1px; }
 .col-ora small { display: block; margin-top: 3px; font-size: 12px; line-height: 1; color: var(--secondario); }
 .col-barra small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.2; color: var(--secondario); }
 .pista { position: relative; height: 22px; }
 .pista::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--linea); }
 .pista .media { position: absolute; left: 0; top: 4px; height: 14px; min-width: 2px; background: var(--c); border-radius: 0 2px 2px 0; }
+.pista .media.con-soppressi { background: repeating-linear-gradient(135deg, var(--rotaia) 0 2px, transparent 2px 5px); outline: 1px solid var(--rotaia); outline-offset: -1px; }
+.pista .media.arrivati { z-index: 1; }
 .pista .mediana { position: absolute; top: 1px; width: 3px; height: 20px; margin-left: -1.5px; background: var(--inchiostro); border-radius: 1px; }
 .pista .nove { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border: 2.5px solid var(--inchiostro); border-radius: 50%; background: var(--sfondo); }
 
@@ -216,10 +236,9 @@ section { margin-top: 44px; }
 .vuoto { padding: 16px 0; color: var(--secondario); }
 .errore { margin-top: 28px; padding: 16px; border-left: 5px solid var(--rosso); background: var(--rosso-s); }
 .errore strong { display: block; font: 600 22px/1.1 var(--titoli); margin-bottom: 6px; }
-.chiusura { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--linea); }
+.chiusura { margin-top: 28px; }
 
 @media (min-width: 600px) {
-  .classifica { grid-template-columns: 1fr 1fr; gap: 32px; }
   .frase { font-size: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -257,7 +276,7 @@ section { margin-top: 44px; }
       </div>
       <div aria-live="polite">
         <p class="frase" id="frase"></p>
-        <p class="frase-extra" id="extra-nove"></p>
+        <p class="frase-extra" id="extra-soppressi"></p>
         <p class="frase-extra" id="extra-solito"></p>
       </div>
     </section>
@@ -271,41 +290,55 @@ section { margin-top: 44px; }
         </div>
         <div id="vista-calendario" hidden>
           <div id="calendario"></div>
-          <p class="piccolo" style="margin-top:14px">Ogni casella mostra il ritardo medio del giorno. Il numero in alto a destra è quanti treni sono stati registrati. Tocca un giorno per aprirlo.</p>
+          <p class="piccolo" id="legenda-calendario" style="margin-top:14px"></p>
         </div>
       </div>
     </section>
 
     <section>
-      <h2 class="titolo-sezione">Come sono andati i treni</h2>
+      <h2 class="titolo-sezione" id="titolo-distribuzione">Come sono andati i treni</h2>
       <div class="barra-distribuzione" id="barra-distribuzione" role="img" aria-label="Distribuzione dei ritardi"></div>
       <ul class="legenda" id="legenda"></ul>
       <p class="piccolo" id="nota-distribuzione" style="margin-top:14px"></p>
     </section>
 
-    <section id="sezione-elenco">
-      <h2 class="titolo-sezione">Treno per treno</h2>
-      <ul class="elenco" id="elenco"></ul>
-      <p class="piccolo" style="margin-top:12px">Il confronto con il solito compare quando quel treno ha almeno altri 3 giorni di dati dello stesso tipo.</p>
-    </section>
+    <div class="tende">
+      <details class="tenda" id="sezione-elenco">
+        <summary><h2 id="titolo-elenco">Treno per treno</h2><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="contenuto-tenda">
+          <ul class="elenco" id="elenco"></ul>
+          <p class="piccolo" style="margin-top:12px">Il confronto con il solito compare quando quel treno ha almeno altri 3 giorni di dati dello stesso tipo.</p>
+        </div>
+      </details>
 
-    <section>
-      <h2 id="titolo-per-treno">Per treno, dalle 16:41 alle 21:11</h2>
-      <div class="scelta fasce" id="scelta-tipo" role="group" aria-label="Tipo di giorno">
-        <button type="button" data-tipo="feriali" aria-pressed="true">Feriali</button>
-        <button type="button" data-tipo="sabato" aria-pressed="false">Sabato</button>
-        <button type="button" data-tipo="domenica" aria-pressed="false">Domenica</button>
-        <button type="button" data-tipo="tutti" aria-pressed="false">Tutti</button>
-      </div>
-      <p class="piccolo guida-barre">La barra è il ritardo medio, il trattino la mediana, il cerchio il "9 volte su 10": il ritardo che il treno non supera nel 90% dei casi. Valori in minuti, solo treni arrivati; "Giorni" è quanti giorni sono stati contati. Il "9 su 10" compare con almeno 5 giorni, e le righe sbiadite hanno meno di 3 giorni.</p>
-      <div id="per-treno"></div>
-    </section>
+      <details class="tenda" id="sezione-medie">
+        <summary><h2>Medie per treno</h2><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="contenuto-tenda">
+          <div class="scelta scelta-tipo fasce" role="group" aria-label="Tipo di giorno">
+            <button type="button" data-tipo="feriali" aria-pressed="true">Feriali</button>
+            <button type="button" data-tipo="sabato" aria-pressed="false">Sabato</button>
+            <button type="button" data-tipo="domenica" aria-pressed="false">Domenica</button>
+            <button type="button" data-tipo="tutti" aria-pressed="false">Tutti</button>
+          </div>
+          <p class="piccolo guida-barre" id="guida-barre"></p>
+          <div id="per-treno"></div>
+        </div>
+      </details>
 
-    <section>
-      <h2>Classifica dei treni</h2>
-      <p class="piccolo" style="margin-top:8px" id="nota-classifica">Per ritardo medio, nel tipo di giorno scelto qui sopra. Contano solo i treni con almeno 3 giorni di arrivi.</p>
-      <div class="classifica" id="classifica"></div>
-    </section>
+      <details class="tenda" id="sezione-classifica">
+        <summary><h2>Classifica dei treni</h2><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="contenuto-tenda">
+          <div class="scelta scelta-tipo fasce" role="group" aria-label="Tipo di giorno">
+            <button type="button" data-tipo="feriali" aria-pressed="true">Feriali</button>
+            <button type="button" data-tipo="sabato" aria-pressed="false">Sabato</button>
+            <button type="button" data-tipo="domenica" aria-pressed="false">Domenica</button>
+            <button type="button" data-tipo="tutti" aria-pressed="false">Tutti</button>
+          </div>
+          <p class="piccolo" style="margin-top:12px">I più in ritardo (con i soppressi o limitati a 30 minuti) e i più puntuali contano solo i treni con almeno 3 giorni di dati. I più soppressi sono ordinati per numero di volte.</p>
+          <div class="classifica" id="classifica"></div>
+        </div>
+      </details>
+    </div>
 
     <p class="piccolo chiusura">I dati arrivano da ViaggiaTreno. Il ritardo è quello dichiarato quando il treno arriva a Chieri; se non si riesce a confermarlo, il treno risulta non confermato e resta fuori da medie e percentuali.</p>
   </div>
@@ -399,33 +432,44 @@ function livello(d) {
 
 /* ---------- dati ---------- */
 let giorni = [], mesi = [], medie = [];
+let PEN = 0;   // minuti di ritardo attribuiti a un treno soppresso o limitato nelle medie (0 = file vecchio)
 const cacheReport = new Map();
 
-function leggiDistribuzione(testo) {
-  const m = new Map();
-  (testo || '').split(';').forEach(p => {
-    const [a, b] = p.split(':'); const k = parseInt(a, 10), c = parseInt(b, 10);
-    if (Number.isFinite(k) && Number.isFinite(c)) m.set(k, (m.get(k) || 0) + c);
-  });
-  return m;
-}
 function leggiRiepilogo(righe) {
-  return righe.filter(r => r.data).map(r => ({
-    data: r.data, tipo: tipoGiorno(r.data),
-    osservati: intero(r.n_treni_osservati), arrivati: intero(r.n_arrivati), nonConf: intero(r.n_non_arrivati),
-    soppressi: intero(r.n_soppressi_o_limitati), sotto3: intero(r.n_puntuali_sotto3),
-    tra35: intero(r.n_ritardo_3_5), oltre5: intero(r.n_ritardo_oltre5),
-    medio: numero(r.ritardo_medio_min), dist: leggiDistribuzione(r.distribuzione_ritardi),
-  })).sort((a, b) => (a.data < b.data ? -1 : 1));
+  return righe.filter(r => r.data).map(r => {
+    const soppressi = intero(r.n_soppressi_o_limitati);
+    const nuovo = r.somma_ritardi_arrivati_min !== undefined && r.somma_ritardi_arrivati_min !== '';
+    let sommaArr, nRitArr, penalita;
+    if (nuovo) {
+      sommaArr = numero(r.somma_ritardi_arrivati_min) ?? 0; nRitArr = intero(r.n_ritardi_arrivati);
+      penalita = numero(r.penalita_soppresso_min) ?? 0;
+    } else {   // file prodotto dalla versione precedente: medie sui soli treni arrivati
+      nRitArr = intero(r.n_arrivati); sommaArr = (numero(r.ritardo_medio_min) ?? 0) * nRitArr; penalita = 0;
+    }
+    const nCalc = penalita > 0 ? nRitArr + soppressi : nRitArr;   // quanti treni entrano nella media
+    const somma = sommaArr + penalita * soppressi;
+    return {
+      data: r.data, tipo: tipoGiorno(r.data),
+      osservati: intero(r.n_treni_osservati), arrivati: intero(r.n_arrivati), nonConf: intero(r.n_non_arrivati),
+      soppressi, sotto3: intero(r.n_puntuali_sotto3), tra35: intero(r.n_ritardo_3_5), oltre5: intero(r.n_ritardo_oltre5),
+      penalita, sommaArr, nRitArr, nCalc, somma, medio: nCalc > 0 ? somma / nCalc : null,
+    };
+  }).sort((a, b) => (a.data < b.data ? -1 : 1));
 }
 function leggiMedie(righe) {
-  return righe.map(r => ({
-    tipo: r.tipo_giorno, orario: r.orario_previsto, numero: r.numero_treno, origine: titolo(r.origine),
-    giorni: intero(r.n_giorni), arrivati: intero(r.n_arrivati),
-    medio: numero(r.ritardo_medio_min), mediano: numero(r.ritardo_mediano_min), p90: numero(r.ritardo_p90_min),
-    soppressi: intero(r.n_soppressi_o_limitati), nonConf: intero(r.n_non_confermati),
-    inFascia: r.in_fascia === undefined ? true : r.in_fascia === '1',
-  }));
+  return righe.map(r => {
+    const arrivati = intero(r.n_arrivati), soppressi = intero(r.n_soppressi_o_limitati);
+    const nuovo = r.ritardo_medio_senza_soppressi_min !== undefined;   // false = file della versione precedente
+    return {
+      tipo: r.tipo_giorno, orario: r.orario_previsto, numero: r.numero_treno, origine: titolo(r.origine),
+      giorni: intero(r.n_giorni), arrivati, soppressi, nonConf: intero(r.n_non_confermati),
+      nCalc: nuovo ? arrivati + soppressi : arrivati,
+      medio: numero(r.ritardo_medio_min),
+      medioSenza: nuovo ? numero(r.ritardo_medio_senza_soppressi_min) : numero(r.ritardo_medio_min),
+      peso: nuovo ? numero(r.peso_soppressi_pct) : null,
+      mediano: numero(r.ritardo_mediano_min), pct3: numero(r.pct_entro_3min),
+    };
+  });
 }
 function leggiReport(righe) {
   return righe.map(r => ({
@@ -439,39 +483,36 @@ async function caricaReport(giorno) {
   return cacheReport.get(giorno);
 }
 
-function percentile90(dist) {
-  let tot = 0; for (const c of dist.values()) tot += c;
-  if (tot < 5) return null;
-  const rango = Math.ceil(9 * tot / 10); let cum = 0;
-  for (const k of [...dist.keys()].sort((a, b) => a - b)) { cum += dist.get(k); if (cum >= rango) return k; }
-  return null;
-}
 function aggrega(lista) {
-  const t = { osservati: 0, arrivati: 0, nonConf: 0, soppressi: 0, sotto3: 0, tra35: 0, oltre5: 0, somma: 0, dist: new Map() };
+  const t = { osservati: 0, arrivati: 0, nonConf: 0, soppressi: 0, sotto3: 0, tra35: 0, oltre5: 0,
+              sommaArr: 0, nRitArr: 0, somma: 0, nCalc: 0, penalita: 0 };
   for (const g of lista) {
     t.osservati += g.osservati; t.arrivati += g.arrivati; t.nonConf += g.nonConf; t.soppressi += g.soppressi;
     t.sotto3 += g.sotto3; t.tra35 += g.tra35; t.oltre5 += g.oltre5;
-    if (g.medio !== null) t.somma += g.medio * g.arrivati;
-    for (const [k, c] of g.dist) t.dist.set(k, (t.dist.get(k) || 0) + c);
+    t.sommaArr += g.sommaArr; t.nRitArr += g.nRitArr; t.somma += g.somma; t.nCalc += g.nCalc;
+    t.penalita = Math.max(t.penalita, g.penalita);
   }
-  t.medio = t.arrivati > 0 ? t.somma / t.arrivati : null;
-  t.p90 = percentile90(t.dist);
+  t.medio = t.nCalc > 0 ? t.somma / t.nCalc : null;
+  t.medioSenza = t.nRitArr > 0 ? t.sommaArr / t.nRitArr : null;
+  t.peso = null;   // di quanto scenderebbe la media (%) senza i soppressi o limitati
+  if (t.penalita > 0 && t.soppressi > 0 && t.medio !== null) {
+    t.peso = t.medioSenza === null ? 100 : (t.medio > 0 ? Math.max(0, 100 * (t.medio - t.medioSenza) / t.medio) : 0);
+  }
   t.noti = t.arrivati + t.soppressi;
   return t;
 }
 function confrontoSolito(g) {
-  const altri = giorni.filter(x => x.tipo === g.tipo && x.data !== g.data && x.arrivati > 0 && x.medio !== null);
+  const altri = giorni.filter(x => x.tipo === g.tipo && x.data !== g.data && x.nCalc > 0);
   if (g.medio === null || altri.length < MIN_GIORNI_CONFRONTO) return null;
-  const arrivati = altri.reduce((s, x) => s + x.arrivati, 0);
-  const solito = altri.reduce((s, x) => s + x.medio * x.arrivati, 0) / arrivati;
+  const solito = altri.reduce((s, x) => s + x.somma, 0) / altri.reduce((s, x) => s + x.nCalc, 0);
   return { solito, diff: g.medio - solito };
 }
 // confronto di un singolo treno con la sua media negli altri giorni dello stesso tipo
 function confrontoTreno(t, tipo) {
   if (t.esito !== 'arrivato' || t.ritardo === null) return '';
   const r = medie.find(m => m.tipo === tipo && m.orario === t.orario);
-  if (!r || r.medio === null || r.arrivati - 1 < MIN_GIORNI_CONFRONTO) return '';
-  const solito = (r.medio * r.arrivati - t.ritardo) / (r.arrivati - 1);
+  if (!r || r.medio === null || r.nCalc - 1 < MIN_GIORNI_CONFRONTO) return '';
+  const solito = (r.medio * r.nCalc - t.ritardo) / (r.nCalc - 1);
   const diff = t.ritardo - solito;
   if (Math.abs(diff) < 0.5) return 'come al solito';
   return `${dec(Math.abs(diff))} min ${diff > 0 ? 'più' : 'meno'} del solito`;
@@ -480,6 +521,27 @@ function confrontoTreno(t, tipo) {
 /* ---------- stato ---------- */
 const stato = { scope: 'giorno', giorno: null, mese: null, tipo: 'feriali' };
 let selIndice = null, ultimiTreni = null, primaVolta = true;
+
+// Il report di un giorno compare dopo la mezzanotte: i dati di "oggi" non ci sono mai,
+// quindi i titoli dicono "ieri", la data, il mese o il periodo, a seconda di cosa si sta guardando.
+function isoRoma(offsetGiorni) {
+  const parti = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(new Date()).map(p => [p.type, p.value]));
+  const d = dataDa(`${parti.year}-${parti.month}-${parti.day}`);
+  d.setUTCDate(d.getUTCDate() + offsetGiorni);
+  return d.toISOString().slice(0, 10);
+}
+function quando() {
+  if (stato.scope === 'totale') return 'in tutto il periodo';
+  if (stato.scope === 'mese') return `in ${meseLungo(stato.mese)}`;
+  if (stato.giorno === isoRoma(0)) return 'oggi';
+  if (stato.giorno === isoRoma(-1)) return 'ieri';
+  return `il ${giornoMese(stato.giorno)}`;
+}
+function aggiornaTitoli() {
+  $('#titolo-distribuzione').textContent = `Come sono andati i treni ${quando()}`;
+  $('#titolo-elenco').textContent = `Treno per treno ${quando()}`;
+}
 
 function listaPeriodo() {
   if (stato.scope === 'giorno') return giorni.filter(g => g.data === stato.giorno);
@@ -495,7 +557,7 @@ function titoloPeriodo() {
 /* ---------- controlli ---------- */
 function aggiornaControlli() {
   document.querySelectorAll('#scelta button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scope === stato.scope)));
-  document.querySelectorAll('#scelta-tipo button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tipo === stato.tipo)));
+  document.querySelectorAll('.scelta-tipo button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tipo === stato.tipo)));
   $('#passo').hidden = stato.scope === 'totale';
   const input = $('#input-data');
   input.hidden = stato.scope !== 'giorno';
@@ -533,6 +595,14 @@ function scegliGiorno(iso) {
 }
 
 /* ---------- frase d'apertura ---------- */
+function testoSoppressi(t) {
+  const uno = t.soppressi === 1;
+  const inizio = `${uno ? 'Il treno soppresso o limitato conta' : `I ${n(t.soppressi)} treni soppressi o limitati contano`} ${t.penalita} minuti${uno ? '' : ' ciascuno'}.`;
+  if (t.medioSenza === null) return `${inizio} Tutti i treni con esito noto sono soppressi o limitati.`;
+  if (!(t.peso > 0)) return inizio;
+  const peso = t.peso < 1 ? "meno dell'1%" : `per il ${Math.round(t.peso)}%`;
+  return `${inizio} Senza ${uno ? 'di lui' : 'di loro'} il ritardo medio scenderebbe da ${dec(t.medio)} a ${minuti(t.medioSenza)}: ${uno ? 'pesa' : 'pesano'} ${peso}.`;
+}
 function disegnaFrase(t) {
   const apertura = stato.scope === 'totale' ? `${titoloPeriodo()}. ` : '';
   let frase;
@@ -545,9 +615,10 @@ function disegnaFrase(t) {
     if (t.medio !== null) frase += ` Ritardo medio ${minuti(t.medio)}.`;
   }
   $('#frase').textContent = frase;
-  const nove = $('#extra-nove');
-  nove.hidden = t.p90 === null;
-  if (t.p90 !== null) nove.textContent = t.p90 === 0 ? '9 volte su 10 il treno arriva in orario.' : `9 volte su 10 il ritardo è di ${minuti(t.p90)} o meno.`;
+  const sopp = $('#extra-soppressi');
+  const mostraSopp = t.penalita > 0 && t.soppressi > 0 && t.medio !== null;
+  sopp.hidden = !mostraSopp;
+  if (mostraSopp) sopp.textContent = testoSoppressi(t);
   const solito = $('#extra-solito');
   solito.hidden = true;
   if (stato.scope === 'giorno') {
@@ -662,6 +733,7 @@ function disegnaStriscia(treni, animare) {
 function disegnaCalendario() {
   const box = $('#calendario');
   box.replaceChildren();
+  $('#legenda-calendario').textContent = `Ogni casella mostra il ritardo medio del giorno${PEN > 0 ? `, con i treni soppressi o limitati a ${PEN} minuti` : ''}. Il numero in alto a destra è quanti treni sono stati registrati. Tocca un giorno per aprirlo.`;
   const perData = new Map(giorni.map(g => [g.data, g]));
   const elencoMesi = stato.scope === 'mese' ? [stato.mese] : [...mesi].reverse();
   for (const ym of elencoMesi) {
@@ -709,6 +781,7 @@ function disegnaDistribuzione(t) {
   }
   barra.setAttribute('aria-label', 'Distribuzione dei ritardi: ' + voci.map(v => `${v.nome} ${v.c}`).join(', '));
   let testo = 'Un ritardo di esattamente 5 minuti conta nella fascia da 3 a 5.';
+  if (t.penalita > 0) testo += ` Nelle medie un treno soppresso o limitato conta ${t.penalita} minuti; la mediana conta solo i treni arrivati.`;
   if (t.nonConf > 0) testo = `Fuori dal conto: ${n(t.nonConf)} ${t.nonConf === 1 ? 'treno non confermato' : 'treni non confermati'}. ${testo}`;
   nota.textContent = tot === 0 ? 'Nessun treno con esito noto in questo periodo.' : testo;
 }
@@ -727,6 +800,7 @@ function disegnaElenco(treni, tipo) {
       vuota = true; destra = 'non confermato'; sotto = t.ultimo ? `ultimo rilevamento ${t.ultimo}` : '';
     } else {
       destra = t.esito === 'soppresso' ? 'soppresso' : 'limitato'; secondaria = t.provv;
+      if (PEN > 0) sotto = `conta ${PEN} min nella media`;
     }
     ul.append(el('li', { class: liv },
       el('span', { class: `tacca-liv${vuota ? ' vuota' : ''}` }),
@@ -756,61 +830,84 @@ async function mostraGiorno() {
   disegnaElenco(treni, tipoGiorno(richiesto));
 }
 
-/* ---------- per treno: medie, "9 volte su 10", classifica ---------- */
+/* ---------- medie per treno e classifiche ---------- */
 function disegnaPerTreno() {
-  const box = $('#per-treno'), classifica = $('#classifica');
+  const box = $('#per-treno'), classifica = $('#classifica'), guida = $('#guida-barre');
   box.replaceChildren(); classifica.replaceChildren();
+  guida.replaceChildren('La barra è il ritardo medio',
+    ...(PEN > 0 ? [`. La parte a righe `, el('span', { class: 'segno-righe', 'aria-hidden': 'true' }), ` è quella dovuta ai treni soppressi o limitati, che contano ${PEN} minuti ciascuno`] : []),
+    `. Il trattino è la mediana, calcolata sui soli treni arrivati. "Puntuali" è la percentuale di volte in cui il treno è arrivato con meno di 3 minuti di ritardo: i soppressi contano come non puntuali. "Soppr." è il numero di soppressi o limitati; "Peso", di quanto scenderebbe la media senza di loro. Righe sbiadite: meno di ${MIN_GIORNI_CLASSIFICA} giorni di dati.`);
   if (!medie.length) {
     box.append(el('p', { class: 'vuoto', text: 'Questi dati compaiono dopo il prossimo aggiornamento automatico.' }));
     classifica.append(el('p', { class: 'vuoto', text: 'Anche la classifica compare dopo il prossimo aggiornamento.' }));
     return;
   }
   const tutte = medie.filter(r => r.tipo === stato.tipo);
-  const fascia = tutte.filter(r => r.inFascia).sort((a, b) => (a.orario < b.orario ? -1 : 1));
-  if (!fascia.length) box.append(el('p', { class: 'vuoto', text: 'Nessun treno in questa fascia per questo tipo di giorno.' }));
+  const righe = [...tutte].sort((a, b) => (a.orario < b.orario ? -1 : 1));
+  if (!righe.length) box.append(el('p', { class: 'vuoto', text: 'Nessun treno registrato per questo tipo di giorno.' }));
   else {
-    const massimo = Math.max(10, ...fascia.map(r => Math.max(r.p90 ?? 0, r.medio ?? 0, r.mediano ?? 0)));
-    const scala = Math.ceil(massimo / 5) * 5;
+    const massimo = Math.max(10, ...righe.map(r => Math.max(r.medio ?? 0, r.mediano ?? 0)));
+    const scala = Math.min(20, Math.ceil(massimo / 5) * 5);
     const pos = v => `${Math.min(100, 100 * v / scala)}%`;
     const ul = el('ul', { class: 'righe-media' });
-    for (const r of fascia) {
+    for (const r of righe) {
+      const conSopp = PEN > 0 && r.soppressi > 0 && r.medio !== null;
       const pista = el('div', { class: 'pista', 'aria-hidden': 'true' });
-      if (r.medio !== null) pista.append(el('span', { class: 'media', style: `width:${pos(r.medio)}` }));
+      if (r.medio !== null) {
+        pista.append(el('span', { class: `media${conSopp ? ' con-soppressi' : ''}`, style: `width:${pos(r.medio)}` }));
+        if (conSopp && r.medioSenza !== null) pista.append(el('span', { class: 'media arrivati', style: `width:${pos(r.medioSenza)}` }));
+      }
       if (r.mediano !== null) pista.append(el('span', { class: 'mediana', style: `left:${pos(r.mediano)}` }));
-      if (r.p90 !== null) pista.append(el('span', { class: 'nove', style: `left:${pos(r.p90)}` }));
-      const altri = [];
-      if (r.soppressi > 0) altri.push(`${r.soppressi} soppr.`);
-      if (r.nonConf > 0) altri.push(`${r.nonConf} non conf.`);
-      ul.append(el('li', { class: `${livello(r.medio)}${r.arrivati < MIN_GIORNI_CLASSIFICA ? ' pochi' : ''}` },
+      const piccola = [`${r.nCalc} ${r.nCalc === 1 ? 'giorno' : 'giorni'}`];
+      if (r.nonConf > 0) piccola.push(`${r.nonConf} non conf.`);
+      const peso = r.soppressi > 0 && r.peso !== null ? (r.peso < 1 ? '<1%' : `${Math.round(r.peso)}%`) : '–';
+      ul.append(el('li', { class: `${livello(r.medio)}${r.nCalc < MIN_GIORNI_CLASSIFICA ? ' pochi' : ''}` },
         el('div', { class: 'col-ora' }, el('span', { class: 'ora', text: r.orario }), el('small', { text: r.numero })),
-        el('div', { class: 'col-barra' }, pista, altri.length ? el('small', { text: altri.join(', ') }) : null),
+        el('div', { class: 'col-barra' }, pista, el('small', { text: piccola.join(', ') })),
         el('span', { class: 'num-col forte', text: r.medio === null ? 'n/d' : dec(r.medio) }),
-        el('span', { class: 'num-col', text: r.p90 === null ? 'n/d' : String(r.p90) }),
-        el('span', { class: 'num-col', text: String(r.arrivati) })));
+        el('span', { class: 'num-col', text: r.pct3 === null ? 'n/d' : `${Math.round(r.pct3)}%` }),
+        el('span', { class: 'num-col', text: r.soppressi > 0 ? String(r.soppressi) : '–' }),
+        el('span', { class: 'num-col', text: peso })));
     }
     box.append(el('div', { class: 'testa-media', 'aria-hidden': 'true' },
-      el('span', { text: 'Arrivo' }), el('span'), el('span', { text: 'Media' }), el('span', { text: '9 su 10' }), el('span', { text: 'Giorni' })), ul);
+      el('span', { text: 'Arrivo' }), el('span'), el('span', { text: 'Media' }), el('span', { text: 'Puntuali' }),
+      el('span', { text: 'Soppr.' }), el('span', { text: 'Peso' })), ul);
   }
 
-  const idonei = tutte.filter(r => r.medio !== null && r.arrivati >= MIN_GIORNI_CLASSIFICA)
-    .sort((a, b) => b.medio - a.medio || b.arrivati - a.arrivati || (a.orario < b.orario ? -1 : 1));
+  const lista = (titolo, elenco, riga) => el('div', {}, el('h3', { text: titolo }), el('ol', {}, elenco.map(riga)));
+  const rigaMedia = (r, i) => el('li', { class: livello(r.medio) },
+    el('span', { class: 'posto', text: i + 1 }),
+    el('span', { class: 'ora', text: r.orario }),
+    el('span', { class: 'chi' }, `Treno ${r.numero} da ${r.origine}`, el('br'),
+      el('small', { text: `${r.nCalc} giorni${r.soppressi > 0 ? `, ${r.soppressi} ${r.soppressi === 1 ? 'soppresso' : 'soppressi'}` : ''}` })),
+    el('span', { class: 'valore', text: `${dec(r.medio)} min` }));
+  const rigaSoppressi = (r, i) => el('li', { class: 'liv-nd' },
+    el('span', { class: 'posto', text: i + 1 }),
+    el('span', { class: 'ora', text: r.orario }),
+    el('span', { class: 'chi' }, `Treno ${r.numero} da ${r.origine}`, el('br'),
+      el('small', { text: `su ${r.giorni} ${r.giorni === 1 ? 'giorno' : 'giorni'}, il ${Math.min(100, Math.round(100 * r.soppressi / r.giorni))}%` })),
+    el('span', { class: 'valore neutro', text: `${r.soppressi} ${r.soppressi === 1 ? 'volta' : 'volte'}` }));
+
+  const idonei = tutte.filter(r => r.medio !== null && r.nCalc >= MIN_GIORNI_CLASSIFICA)
+    .sort((a, b) => b.medio - a.medio || b.nCalc - a.nCalc || (a.orario < b.orario ? -1 : 1));
   if (idonei.length < 2) {
-    classifica.append(el('p', { class: 'vuoto', text: 'Servono più dati: nessun treno ha ancora abbastanza giorni per la classifica.' }));
-    return;
+    classifica.append(el('p', { class: 'vuoto', text: 'Servono più dati: nessun treno ha ancora abbastanza giorni per queste due classifiche.' }));
+  } else {
+    const k = Math.min(5, Math.floor(idonei.length / 2));
+    classifica.append(lista('I più in ritardo', idonei.slice(0, k), rigaMedia), lista('I più puntuali', idonei.slice(-k).reverse(), rigaMedia));
   }
-  const k = Math.min(5, Math.floor(idonei.length / 2));
-  const lista = (titolo, righe) => el('div', {}, el('h3', { text: titolo }),
-    el('ol', {}, righe.map((r, i) => el('li', { class: livello(r.medio) },
-      el('span', { class: 'posto', text: i + 1 }),
-      el('span', { class: 'ora', text: r.orario }),
-      el('span', { class: 'chi' }, `Treno ${r.numero} da ${r.origine}`, el('br'), el('small', { text: `${r.arrivati} giorni` })),
-      el('span', { class: 'valore', text: `${dec(r.medio)} min` })))));
-  classifica.append(lista('I più in ritardo', idonei.slice(0, k)), lista('I più puntuali', idonei.slice(-k).reverse()));
+  const soppressi = tutte.filter(r => r.soppressi > 0)
+    .sort((a, b) => b.soppressi - a.soppressi || (b.soppressi / b.giorni) - (a.soppressi / a.giorni) || (a.orario < b.orario ? -1 : 1))
+    .slice(0, 5);
+  classifica.append(soppressi.length
+    ? lista('I più soppressi', soppressi, rigaSoppressi)
+    : el('div', {}, el('h3', { text: 'I più soppressi' }), el('p', { class: 'vuoto', text: 'Nessun treno soppresso o limitato in questo tipo di giorno.' })));
 }
 
 /* ---------- regia ---------- */
 function render() {
   aggiornaControlli();
+  aggiornaTitoli();
   const t = aggrega(listaPeriodo());
   disegnaFrase(t);
   disegnaDistribuzione(t);
@@ -830,10 +927,10 @@ function collega() {
     if (stato.scope === 'mese') stato.mese = stato.giorno.slice(0, 7);
     render();
   });
-  $('#scelta-tipo').addEventListener('click', ev => {
+  document.querySelectorAll('.scelta-tipo').forEach(gruppo => gruppo.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return;
     stato.tipo = b.dataset.tipo; aggiornaControlli(); disegnaPerTreno();
-  });
+  }));
   $('#prec').addEventListener('click', () => naviga(-1));
   $('#succ').addEventListener('click', () => naviga(1));
   const input = $('#input-data');
@@ -865,6 +962,7 @@ async function avvia() {
   giorni = leggiRiepilogo(riep.value);
   if (!giorni.length) { mostraErrore('summary.csv non contiene giorni'); return; }
   medie = med.status === 'fulfilled' ? leggiMedie(med.value) : [];
+  PEN = giorni.reduce((m, g) => Math.max(m, g.penalita), 0);
   mesi = [...new Set(giorni.map(g => g.data.slice(0, 7)))].sort();
   stato.giorno = giorni[giorni.length - 1].data;
   stato.mese = stato.giorno.slice(0, 7);
@@ -879,4 +977,3 @@ avvia();
 </script>
 </body>
 </html>
-
