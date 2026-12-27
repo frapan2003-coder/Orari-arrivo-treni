@@ -1,0 +1,8 @@
+numero_treno,categoria,origine,orario_arrivo_previsto,esito,ritardo_minuti,ritardo_testo,ultimo_rilevamento,provvedimento
+26168,REG,RIVAROLO,07:41,arrivato,1,ritardo 1 min.,2026-12-27 07:50:39,
+26170,REG,RIVAROLO,09:41,arrivato,0,in orario,2026-12-27 09:50:51,
+26172,REG,RIVAROLO,11:41,arrivato,14,ritardo 14 min.,2026-12-27 12:01:12,
+26174,REG,RIVAROLO,13:41,arrivato,0,in orario,2026-12-27 14:01:11,
+26176,REG,RIVAROLO,15:41,arrivato,0,in orario,2026-12-27 15:55:52,
+26178,REG,RIVAROLO,17:41,arrivato,0,in orario,2026-12-27 17:50:40,
+26180,REG,RIVAROLO,19:41,arrivato,1,ritardo 1 min.,2026-12-27 19:50:40,
